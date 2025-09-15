@@ -1,0 +1,1094 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ping Pong Champions - Play to Earn</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #1e3c72, #2a5298);
+            color: white;
+            margin: 0;
+            padding: 20px;
+        }
+        
+        .game-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: rgba(0,0,0,0.3);
+            padding: 30px;
+            border-radius: 15px;
+            backdrop-filter: blur(10px);
+        }
+        
+        .wallet-section {
+            background: rgba(255,255,255,0.1);
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+        }
+        
+        .game-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+        
+        .stat-card {
+            background: rgba(255,255,255,0.1);
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+        }
+        
+        .game-canvas {
+            background: #000;
+            border: 3px solid #00ff00;
+            border-radius: 10px;
+            display: block;
+            margin: 20px auto;
+            box-shadow: 0 0 30px rgba(0, 255, 0, 0.3);
+        }
+        
+        .game-controls {
+            text-align: center;
+            margin: 20px 0;
+        }
+        
+        .control-btn {
+            background: #4CAF50;
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin: 0 10px;
+            font-size: 18px;
+            transition: all 0.3s;
+        }
+        
+        .control-btn:hover {
+            background: #45a049;
+            transform: scale(1.05);
+            box-shadow: 0 0 20px rgba(76, 175, 80, 0.6);
+        }
+        
+        .control-btn:disabled {
+            background: #666;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+        
+        .shop-section {
+            background: rgba(255,255,255,0.1);
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 30px;
+        }
+        
+        .shop-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px;
+            margin: 10px 0;
+            background: rgba(255,255,255,0.05);
+            border-radius: 5px;
+        }
+        
+        button {
+            background: #4CAF50;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        
+        button:disabled {
+            background: #666;
+            cursor: not-allowed;
+        }
+        
+        .nft-gallery {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        .nft-card {
+            background: rgba(255,255,255,0.1);
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+        }
+        
+        .connected { color: #4CAF50; }
+        .disconnected { color: #f44336; }
+        
+        .difficulty-selector {
+            text-align: center;
+            margin: 15px 0;
+        }
+        
+        .difficulty-btn {
+            background: transparent;
+            color: #00ff00;
+            border: 2px solid #00ff00;
+            padding: 10px 20px;
+            margin: 5px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .difficulty-btn:hover, .difficulty-btn.active {
+            background: #00ff00;
+            color: #000;
+        }
+        
+        .match-history {
+            max-height: 200px;
+            overflow-y: auto;
+            background: rgba(0,0,0,0.3);
+            padding: 10px;
+            border-radius: 5px;
+        }
+        
+        .match-entry {
+            padding: 5px 0;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+        
+        .win { color: #4CAF50; }
+        .loss { color: #f44336; }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <h1>🏓 Ping Pong Champions - P2E Game</h1>
+        
+        <!-- Wallet Connection -->
+        <div class="wallet-section">
+            <h3>Wallet Connection</h3>
+            <p>Status: <span id="walletStatus" class="disconnected">Not Connected</span></p>
+            <p>Address: <span id="walletAddress">-</span></p>
+            <p>PADDLE Balance: <span id="paddleBalance">0</span></p>
+            <button id="connectWallet">Connect Wallet</button>
+            <button id="claimRewards" disabled>Claim Rewards</button>
+        </div>
+
+        <!-- Game Stats -->
+        <div class="game-stats">
+            <div class="stat-card">
+                <h4>Match Wins</h4>
+                <div id="matchWins">0</div>
+            </div>
+            <div class="stat-card">
+                <h4>Win Streak</h4>
+                <div id="winStreak">0</div>
+            </div>
+            <div class="stat-card">
+                <h4>Skill Level</h4>
+                <div id="skillLevel">Beginner</div>
+            </div>
+            <div class="stat-card">
+                <h4>Paddle Tokens</h4>
+                <div id="paddleTokens">0</div>
+            </div>
+            <div class="stat-card">
+                <h4>Tournament Points</h4>
+                <div id="tournamentPoints">0</div>
+            </div>
+            <div class="stat-card">
+                <h4>Best Score</h4>
+                <div id="bestScore">0</div>
+            </div>
+        </div>
+
+        <!-- Ping Pong Game -->
+        <div style="text-align: center;">
+            <canvas id="gameCanvas" class="game-canvas" width="800" height="400"></canvas>
+            
+            <div class="difficulty-selector">
+                <h4>Select Difficulty:</h4>
+                <button class="difficulty-btn active" onclick="setDifficulty('easy')">Easy (1x rewards)</button>
+                <button class="difficulty-btn" onclick="setDifficulty('medium')">Medium (2x rewards)</button>
+                <button class="difficulty-btn" onclick="setDifficulty('hard')">Hard (3x rewards)</button>
+                <button class="difficulty-btn" onclick="setDifficulty('expert')">Expert (5x rewards)</button>
+            </div>
+            
+            <div class="game-controls">
+                <button class="control-btn" id="startGame" onclick="startPingPongGame()">Start Match</button>
+                <button class="control-btn" id="pauseGame" onclick="pauseGame()" disabled>Pause</button>
+                <button class="control-btn" id="surrenderGame" onclick="surrenderGame()" disabled>Surrender</button>
+            </div>
+            
+            <div style="margin: 10px 0;">
+                <p><strong>Controls:</strong> Use mouse to move paddle | Space to serve | ESC to pause</p>
+                <p id="gameScore">Score: You 0 - 0 AI | <span id="gameTimer">Time: 0:00</span></p>
+            </div>
+        </div>
+
+        <!-- Shop -->
+        <div class="shop-section">
+            <h3>🏪 Paddle Shop</h3>
+            <div class="shop-item">
+                <span>🏓 Power Paddle (+20% ball speed control)</span>
+                <button id="buyPowerPaddle">Buy for 100 PADDLE</button>
+            </div>
+            <div class="shop-item">
+                <span>✨ Precision Paddle (+15% accuracy bonus)</span>
+                <button id="buyPrecisionPaddle">Buy for 200 PADDLE</button>
+            </div>
+            <div class="shop-item">
+                <span>🔥 Fire Paddle (adds spin effects)</span>
+                <button id="buyFirePaddle">Buy for 500 PADDLE</button>
+            </div>
+            <div class="shop-item">
+                <span>🚀 Rocket Paddle (faster movement)</span>
+                <button id="buyRocketPaddle">Buy for 300 PADDLE</button>
+            </div>
+            <div class="shop-item">
+                <span>🛡️ Defense Paddle (larger paddle size)</span>
+                <button id="buyDefensePaddle">Buy for 400 PADDLE</button>
+            </div>
+        </div>
+
+        <!-- NFT Collection -->
+        <div class="shop-section">
+            <h3>🎨 Your Champion Paddles (NFTs)</h3>
+            <div id="nftGallery" class="nft-gallery">
+                <!-- NFTs will be loaded here -->
+            </div>
+            <button id="mintPaddle">Mint Champion Paddle NFT (150 PADDLE)</button>
+        </div>
+
+        <!-- Tournament & Leaderboard -->
+        <div class="shop-section">
+            <h3>🏆 Tournament & Rankings</h3>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                <div>
+                    <h4>Weekly Tournament</h4>
+                    <p>Entry Fee: 50 PADDLE</p>
+                    <p>Prize Pool: 2000 PADDLE</p>
+                    <p>Time Left: <span id="tournamentTimer">6d 12h 30m</span></p>
+                    <button id="joinTournament">Join Tournament</button>
+                </div>
+                <div>
+                    <h4>Global Leaderboard</h4>
+                    <div id="leaderboard">
+                        <div>1. PlayerXYZ - 1247 points</div>
+                        <div>2. PingPongKing - 1156 points</div>
+                        <div>3. TableMaster - 1089 points</div>
+                        <div>4. You - 0 points</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Match History -->
+        <div class="shop-section">
+            <h3>📊 Recent Matches</h3>
+            <div id="matchHistory" class="match-history">
+                <!-- Match history will be populated here -->
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/web3@latest/dist/web3.min.js"></script>
+    <script>
+        // Game State
+        let gameState = {
+            paddleTokens: 0,
+            matchWins: 0,
+            winStreak: 0,
+            bestStreak: 0,
+            tournamentPoints: 0,
+            skillLevel: 'Beginner',
+            bestScore: 0,
+            difficulty: 'easy',
+            upgrades: {
+                powerPaddle: false,
+                precisionPaddle: false,
+                firePaddle: false,
+                rocketPaddle: false,
+                defensePaddle: false
+            },
+            wallet: {
+                connected: false,
+                address: null,
+                balance: 0
+            },
+            nfts: [],
+            matchHistory: []
+        };
+
+        // Game Variables
+        let canvas, ctx;
+        let gameRunning = false;
+        let gamePaused = false;
+        let gameTime = 0;
+        let gameInterval;
+        
+        // Ping Pong Game Objects
+        let ball = {
+            x: 400,
+            y: 200,
+            dx: 5,
+            dy: 3,
+            radius: 8,
+            speed: 5
+        };
+        
+        let playerPaddle = {
+            x: 50,
+            y: 150,
+            width: 15,
+            height: 100,
+            speed: 8
+        };
+        
+        let aiPaddle = {
+            x: 735,
+            y: 150,
+            width: 15,
+            height: 100,
+            speed: 4
+        };
+        
+        let score = {
+            player: 0,
+            ai: 0,
+            target: 11 // First to 11 wins
+        };
+
+        // Difficulty settings
+        const difficulties = {
+            easy: { aiSpeed: 3, ballSpeed: 4, reward: 1 },
+            medium: { aiSpeed: 5, ballSpeed: 6, reward: 2 },
+            hard: { aiSpeed: 7, ballSpeed: 8, reward: 3 },
+            expert: { aiSpeed: 9, ballSpeed: 10, reward: 5 }
+        };
+
+        // Web3 and Smart Contract Setup
+        let web3;
+        let contract;
+        let userAccount;
+
+        // Contract ABI (simplified)
+        const contractABI = [
+            {
+                "inputs": [{"name": "_amount", "type": "uint256"}],
+                "name": "claimRewards",
+                "outputs": [],
+                "type": "function"
+            },
+            {
+                "inputs": [],
+                "name": "mintPaddle",
+                "outputs": [],
+                "type": "function"
+            },
+            {
+                "inputs": [{"name": "_user", "type": "address"}],
+                "name": "getPlayerStats",
+                "outputs": [{"name": "", "type": "uint256[]"}],
+                "type": "function"
+            }
+        ];
+
+        const contractAddress = "0x1234567890123456789012345678901234567890"; // Replace
+
+        // Initialize game
+        function initGame() {
+            canvas = document.getElementById('gameCanvas');
+            ctx = canvas.getContext('2d');
+            
+            loadGameState();
+            setupEventListeners();
+            updateUI();
+            
+            // Draw initial game state
+            drawGame();
+        }
+
+        // Setup event listeners
+        function setupEventListeners() {
+            document.getElementById('connectWallet').addEventListener('click', connectWallet);
+            document.getElementById('claimRewards').addEventListener('click', claimRewards);
+            document.getElementById('mintPaddle').addEventListener('click', mintPaddleNFT);
+            document.getElementById('joinTournament').addEventListener('click', joinTournament);
+            
+            // Shop buttons
+            document.getElementById('buyPowerPaddle').addEventListener('click', () => buyUpgrade('powerPaddle', 100));
+            document.getElementById('buyPrecisionPaddle').addEventListener('click', () => buyUpgrade('precisionPaddle', 200));
+            document.getElementById('buyFirePaddle').addEventListener('click', () => buyUpgrade('firePaddle', 500));
+            document.getElementById('buyRocketPaddle').addEventListener('click', () => buyUpgrade('rocketPaddle', 300));
+            document.getElementById('buyDefensePaddle').addEventListener('click', () => buyUpgrade('defensePaddle', 400));
+            
+            // Game controls
+            canvas.addEventListener('mousemove', handleMouseMove);
+            document.addEventListener('keydown', handleKeyDown);
+        }
+
+        // Connect to Web3 wallet
+        async function connectWallet() {
+            try {
+                if (typeof window.ethereum !== 'undefined') {
+                    web3 = new Web3(window.ethereum);
+                    
+                    const accounts = await ethereum.request({
+                        method: 'eth_requestAccounts'
+                    });
+                    
+                    userAccount = accounts[0];
+                    gameState.wallet.connected = true;
+                    gameState.wallet.address = userAccount;
+                    
+                    contract = new web3.eth.Contract(contractABI, contractAddress);
+                    await loadBlockchainData();
+                    updateWalletUI();
+                    
+                } else {
+                    alert('Please install MetaMask or another Web3 wallet!');
+                }
+            } catch (error) {
+                console.error('Failed to connect wallet:', error);
+                alert('Failed to connect wallet: ' + error.message);
+            }
+        }
+
+        // Load player data from blockchain
+        async function loadBlockchainData() {
+            try {
+                const stats = await contract.methods.getPlayerStats(userAccount).call();
+                gameState.wallet.balance = parseInt(stats[0]) || 0;
+                gameState.tournamentPoints = parseInt(stats[1]) || 0;
+                await loadPlayerNFTs();
+            } catch (error) {
+                console.error('Error loading blockchain data:', error);
+            }
+        }
+
+        // Set game difficulty
+        function setDifficulty(level) {
+            gameState.difficulty = level;
+            
+            // Update button states
+            document.querySelectorAll('.difficulty-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.target.classList.add('active');
+            
+            // Update AI settings
+            const settings = difficulties[level];
+            aiPaddle.speed = settings.aiSpeed;
+            ball.speed = settings.ballSpeed;
+            
+            saveGameState();
+        }
+
+        // Start ping pong game
+        function startPingPongGame() {
+            if (gameRunning) return;
+            
+            gameRunning = true;
+            gamePaused = false;
+            gameTime = 0;
+            
+            // Reset game objects
+            resetGame();
+            
+            // Update UI
+            document.getElementById('startGame').disabled = true;
+            document.getElementById('pauseGame').disabled = false;
+            document.getElementById('surrenderGame').disabled = false;
+            
+            // Start game loop
+            gameInterval = setInterval(updateGame, 1000 / 60); // 60 FPS
+            
+            showNotification("🏓 Match started! First to 11 points wins!");
+        }
+
+        // Reset game objects
+        function resetGame() {
+            // Reset ball
+            ball.x = canvas.width / 2;
+            ball.y = canvas.height / 2;
+            ball.dx = (Math.random() > 0.5 ? 1 : -1) * ball.speed;
+            ball.dy = (Math.random() - 0.5) * ball.speed;
+            
+            // Reset paddles
+            playerPaddle.y = (canvas.height - playerPaddle.height) / 2;
+            aiPaddle.y = (canvas.height - aiPaddle.height) / 2;
+            
+            // Reset score
+            score.player = 0;
+            score.ai = 0;
+            
+            // Apply upgrades
+            if (gameState.upgrades.defensePaddle) {
+                playerPaddle.height = 120;
+            }
+            if (gameState.upgrades.rocketPaddle) {
+                playerPaddle.speed = 12;
+            }
+        }
+
+        // Main game update loop
+        function updateGame() {
+            if (gamePaused) return;
+            
+            gameTime += 1/60;
+            
+            // Update ball position
+            ball.x += ball.dx;
+            ball.y += ball.dy;
+            
+            // Ball collision with top/bottom walls
+            if (ball.y <= ball.radius || ball.y >= canvas.height - ball.radius) {
+                ball.dy = -ball.dy;
+                
+                if (gameState.upgrades.firePaddle) {
+                    // Add spin effect
+                    ball.dx *= 1.05;
+                }
+            }
+            
+            // Ball collision with paddles
+            checkPaddleCollision();
+            
+            // AI paddle movement
+            updateAI();
+            
+            // Check for scoring
+            checkScoring();
+            
+            // Draw game
+            drawGame();
+            
+            // Update UI
+            updateGameUI();
+        }
+
+        // Check paddle collisions
+        function checkPaddleCollision() {
+            // Player paddle collision
+            if (ball.x - ball.radius <= playerPaddle.x + playerPaddle.width &&
+                ball.y >= playerPaddle.y &&
+                ball.y <= playerPaddle.y + playerPaddle.height &&
+                ball.dx < 0) {
+                
+                ball.dx = -ball.dx;
+                
+                // Apply upgrades
+                if (gameState.upgrades.powerPaddle) {
+                    ball.dx *= 1.2; // Increase ball speed
+                }
+                
+                if (gameState.upgrades.precisionPaddle) {
+                    // Better angle control
+                    let paddleCenter = playerPaddle.y + playerPaddle.height / 2;
+                    let hitPos = (ball.y - paddleCenter) / (playerPaddle.height / 2);
+                    ball.dy = hitPos * ball.speed * 0.8;
+                }
+            }
+            
+            // AI paddle collision
+            if (ball.x + ball.radius >= aiPaddle.x &&
+                ball.y >= aiPaddle.y &&
+                ball.y <= aiPaddle.y + aiPaddle.height &&
+                ball.dx > 0) {
+                
+                ball.dx = -ball.dx;
+                
+                // Add some randomness to AI returns
+                ball.dy += (Math.random() - 0.5) * 2;
+            }
+        }
+
+        // Update AI paddle
+        function updateAI() {
+            const paddleCenter = aiPaddle.y + aiPaddle.height / 2;
+            
+            if (paddleCenter < ball.y - 35) {
+                aiPaddle.y += aiPaddle.speed;
+            } else if (paddleCenter > ball.y + 35) {
+                aiPaddle.y -= aiPaddle.speed;
+            }
+            
+            // Keep AI paddle in bounds
+            aiPaddle.y = Math.max(0, Math.min(canvas.height - aiPaddle.height, aiPaddle.y));
+        }
+
+        // Check for scoring
+        function checkScoring() {
+            if (ball.x < 0) {
+                // AI scores
+                score.ai++;
+                resetBall();
+                showNotification("AI scores! 🤖");
+            } else if (ball.x > canvas.width) {
+                // Player scores
+                score.player++;
+                resetBall();
+                showNotification("You score! 🏓");
+            }
+            
+            // Check for game end
+            if (score.player >= score.target || score.ai >= score.target) {
+                endGame();
+            }
+        }
+
+        // Reset ball after scoring
+        function resetBall() {
+            ball.x = canvas.width / 2;
+            ball.y = canvas.height / 2;
+            ball.dx = (Math.random() > 0.5 ? 1 : -1) * ball.speed;
+            ball.dy = (Math.random() - 0.5) * ball.speed;
+        }
+
+        // End game
+        function endGame() {
+            gameRunning = false;
+            clearInterval(gameInterval);
+            
+            const won = score.player > score.ai;
+            const finalScore = `${score.player}-${score.ai}`;
+            
+            if (won) {
+                // Player won
+                const baseReward = 25;
+                const difficultyMultiplier = difficulties[gameState.difficulty].reward;
+                const streakBonus = Math.min(gameState.winStreak * 2, 20);
+                const totalReward = (baseReward + streakBonus) * difficultyMultiplier;
+                
+                gameState.paddleTokens += totalReward;
+                gameState.matchWins++;
+                gameState.winStreak++;
+                gameState.tournamentPoints += difficultyMultiplier * 10;
+                
+                if (gameState.winStreak > gameState.bestStreak) {
+                    gameState.bestStreak = gameState.winStreak;
+                }
+                
+                updateSkillLevel();
+                
+                showNotification(`🎉 Victory! +${totalReward} PADDLE tokens!`);
+                
+                // Add to match history
+                addMatchToHistory({
+                    result: 'win',
+                    score: finalScore,
+                    difficulty: gameState.difficulty,
+                    reward: totalReward,
+                    timestamp: new Date().toLocaleString()
+                });
+                
+            } else {
+                // Player lost
+                gameState.winStreak = 0;
+                const consolationReward = 5;
+                gameState.paddleTokens += consolationReward;
+                
+                showNotification(`😔 Defeat! +${consolationReward} PADDLE tokens for trying!`);
+                
+                addMatchToHistory({
+                    result: 'loss',
+                    score: finalScore,
+                    difficulty: gameState.difficulty,
+                    reward: consolationReward,
+                    timestamp: new Date().toLocaleString()
+                });
+            }
+            
+            // Update best score
+            if (score.player > gameState.bestScore) {
+                gameState.bestScore = score.player;
+            }
+            
+            // Reset UI
+            document.getElementById('startGame').disabled = false;
+            document.getElementById('pauseGame').disabled = true;
+            document.getElementById('surrenderGame').disabled = true;
+            
+            saveGameState();
+            updateUI();
+            updateMatchHistory();
+        }
+
+        // Update skill level based on wins
+        function updateSkillLevel() {
+            const wins = gameState.matchWins;
+            let newLevel = 'Beginner';
+            
+            if (wins >= 100) newLevel = 'Champion';
+            else if (wins >= 50) newLevel = 'Expert';
+            else if (wins >= 25) newLevel = 'Advanced';
+            else if (wins >= 10) newLevel = 'Intermediate';
+            
+            if (newLevel !== gameState.skillLevel) {
+                gameState.skillLevel = newLevel;
+                showNotification(`🎖️ Skill Level Up: ${newLevel}!`);
+            }
+        }
+
+        // Add match to history
+        function addMatchToHistory(match) {
+            gameState.matchHistory.unshift(match);
+            if (gameState.matchHistory.length > 20) {
+                gameState.matchHistory.pop();
+            }
+        }
+
+        // Update match history display
+        function updateMatchHistory() {
+            const historyDiv = document.getElementById('matchHistory');
+            historyDiv.innerHTML = '';
+            
+            gameState.matchHistory.forEach(match => {
+                const div = document.createElement('div');
+                div.className = `match-entry ${match.result}`;
+                div.innerHTML = `
+                    <span class="${match.result}">${match.result.toUpperCase()}</span>
+                    ${match.score} (${match.difficulty}) - 
+                    +${match.reward} PADDLE - ${match.timestamp}
+                `;
+                historyDiv.appendChild(div);
+            });
+        }
+
+        // Draw the game
+        function drawGame() {
+            // Clear canvas
+            ctx.fillStyle = '#000';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            
+            // Draw center line
+            ctx.strokeStyle = '#fff';
+            ctx.lineWidth = 2;
+            ctx.setLineDash([10, 10]);
+            ctx.beginPath();
+            ctx.moveTo(canvas.width / 2, 0);
+            ctx.lineTo(canvas.width / 2, canvas.height);
+            ctx.stroke();
+            ctx.setLineDash([]);
+            
+            // Draw paddles
+            ctx.fillStyle = gameState.upgrades.firePaddle ? '#ff4444' : '#00ff00';
+            ctx.fillRect(playerPaddle.x, playerPaddle.y, playerPaddle.width, playerPaddle.height);
+            
+            ctx.fillStyle = '#ff4444';
+            ctx.fillRect(aiPaddle.x, aiPaddle.y, aiPaddle.width, aiPaddle.height);
+            
+            // Draw ball
+            ctx.fillStyle = '#fff';
+            ctx.beginPath();
+            ctx.arc(ball.x, ball.y, ball.radius, 0, Math.PI * 2);
+            ctx.fill();
+            
+            // Draw ball trail effect if fire paddle is equipped
+            if (gameState.upgrades.firePaddle) {
+                ctx.fillStyle = 'rgba(255, 68, 68, 0.3)';
+                ctx.beginPath();
+                ctx.arc(ball.x - ball.dx * 2, ball.y - ball.dy * 2, ball.radius * 0.8, 0, Math.PI * 2);
+                ctx.fill();
+            }
+            
+            // Draw score
+            ctx.fillStyle = '#fff';
+            ctx.font = '36px Arial';
+            ctx.textAlign = 'center';
+            ctx.fillText(score.player, canvas.width / 4, 50);
+            ctx.fillText(score.ai, 3 * canvas.width / 4, 50);
+        }
+
+        // Handle mouse movement for paddle control
+        function handleMouseMove(event) {
+            if (!gameRunning) return;
+            
+            const rect = canvas.getBoundingClientRect();
+            const mouseY = event.clientY - rect.top;
+            
+            playerPaddle.y = mouseY - playerPaddle.height / 2;
+            playerPaddle.y = Math.max(0, Math.min(canvas.height - playerPaddle.height, playerPaddle.y));
+        }
+
+        // Handle keyboard input
+        function handleKeyDown(event) {
+            switch(event.code) {
+                case 'Space':
+                    event.preventDefault();
+                    if (!gameRunning) {
+                        startPingPongGame();
+                    }
+                    break;
+                case 'Escape':
+                    event.preventDefault();
+                    pauseGame();
+                    break;
+            }
+        }
+
+        // Pause game
+        function pauseGame() {
+            if (!gameRunning) return;
+            
+            gamePaused = !gamePaused;
+            document.getElementById('pauseGame').textContent = gamePaused ? 'Resume' : 'Pause';
+            
+            if (gamePaused) {
+                showNotification("Game paused");
+            }
+        }
+
+        // Surrender game
+        function surrenderGame() {
+            if (!gameRunning) return;
+            
+            score.ai = score.target; // AI wins
+            endGame();
+        }
+
+        // Buy upgrades
+        function buyUpgrade(upgradeType, cost) {
+            if (gameState.paddleTokens >= cost && !gameState.upgrades[upgradeType]) {
+                gameState.paddleTokens -= cost;
+                gameState.upgrades[upgradeType] = true;
+                
+                saveGameState();
+                updateUI();
+                showNotification(`✅ ${upgradeType} purchased!`);
+            } else if (gameState.upgrades[upgradeType]) {
+                showNotification("❌ Already owned!");
+            } else {
+                showNotification("❌ Not enough PADDLE tokens!");
+            }
+        }
+
+        // Claim rewards to blockchain
+        async function claimRewards() {
+            if (!gameState.wallet.connected) {
+                alert('Please connect your wallet first!');
+                return;
+            }
+            
+            try {
+                const amount = gameState.paddleTokens;
+                if (amount === 0) {
+                    alert('No tokens to claim!');
+                    return;
+                }
+                
+                await contract.methods.claimRewards(amount).send({
+                    from: userAccount,
+                    gas: 200000
+                });
+                
+                gameState.paddleTokens = 0;
+                gameState.wallet.balance += amount;
+                
+                saveGameState();
+                updateUI();
+                updateWalletUI();
+                
+                showNotification(`💰 Successfully claimed ${amount} PADDLE tokens!`);
+                
+            } catch (error) {
+                console.error('Error claiming rewards:', error);
+                alert('Failed to claim rewards: ' + error.message);
+            }
+        }
+
+        // Mint NFT Paddle
+        async function mintPaddleNFT() {
+            if (!gameState.wallet.connected) {
+                alert('Please connect your wallet first!');
+                return;
+            }
+            
+            if (gameState.paddleTokens < 150) {
+                alert('Need 150 PADDLE tokens to mint a Champion Paddle!');
+                return;
+            }
+            
+            try {
+                await contract.methods.mintPaddle().send({
+                    from: userAccount,
+                    gas: 300000
+                });
+                
+                gameState.paddleTokens -= 150;
+                await loadPlayerNFTs();
+                
+                saveGameState();
+                updateUI();
+                
+                showNotification("🎨 New Champion Paddle NFT minted!");
+                
+            } catch (error) {
+                console.error('Error minting NFT:', error);
+                alert('Failed to mint NFT: ' + error.message);
+            }
+        }
+
+        // Join tournament
+        function joinTournament() {
+            if (gameState.paddleTokens < 50) {
+                alert('Need 50 PADDLE tokens to join tournament!');
+                return;
+            }
+            
+            gameState.paddleTokens -= 50;
+            saveGameState();
+            updateUI();
+            
+            showNotification("🏆 Joined tournament! Good luck!");
+        }
+
+        // Load player's NFTs
+        async function loadPlayerNFTs() {
+            // Simulate NFTs for demo
+            gameState.nfts = [
+                { id: 1, name: "Lightning Paddle", power: 15, rarity: "Rare", speed: "+2" },
+                { id: 2, name: "Champion Paddle", power: 25, rarity: "Epic", accuracy: "+20%" }
+            ];
+            
+            updateNFTGallery();
+        }
+
+        // Update NFT gallery
+        function updateNFTGallery() {
+            const gallery = document.getElementById('nftGallery');
+            gallery.innerHTML = '';
+            
+            gameState.nfts.forEach(nft => {
+                const nftCard = document.createElement('div');
+                nftCard.className = 'nft-card';
+                nftCard.innerHTML = `
+                    <h4>🏓 ${nft.name}</h4>
+                    <p>Power: ${nft.power}</p>
+                    <p>Rarity: ${nft.rarity}</p>
+                    <p>Special: ${nft.speed || nft.accuracy || 'Standard'}</p>
+                    <button onclick="equipNFT(${nft.id})">Equip</button>
+                `;
+                gallery.appendChild(nftCard);
+            });
+        }
+
+        // Equip NFT for bonus
+        function equipNFT(nftId) {
+            const nft = gameState.nfts.find(n => n.id === nftId);
+            if (nft) {
+                // Apply NFT bonuses (this is simplified)
+                playerPaddle.speed += 2;
+                showNotification(`⚡ ${nft.name} equipped! Enhanced performance!`);
+                updateUI();
+            }
+        }
+
+        // Update UI elements
+        function updateUI() {
+            document.getElementById('matchWins').textContent = gameState.matchWins;
+            document.getElementById('winStreak').textContent = gameState.winStreak;
+            document.getElementById('skillLevel').textContent = gameState.skillLevel;
+            document.getElementById('paddleTokens').textContent = gameState.paddleTokens;
+            document.getElementById('tournamentPoints').textContent = gameState.tournamentPoints;
+            document.getElementById('bestScore').textContent = gameState.bestScore;
+            
+            // Update button states
+            const upgrades = gameState.upgrades;
+            document.getElementById('buyPowerPaddle').disabled = gameState.paddleTokens < 100 || upgrades.powerPaddle;
+            document.getElementById('buyPrecisionPaddle').disabled = gameState.paddleTokens < 200 || upgrades.precisionPaddle;
+            document.getElementById('buyFirePaddle').disabled = gameState.paddleTokens < 500 || upgrades.firePaddle;
+            document.getElementById('buyRocketPaddle').disabled = gameState.paddleTokens < 300 || upgrades.rocketPaddle;
+            document.getElementById('buyDefensePaddle').disabled = gameState.paddleTokens < 400 || upgrades.defensePaddle;
+            
+            document.getElementById('claimRewards').disabled = !gameState.wallet.connected || gameState.paddleTokens === 0;
+            document.getElementById('joinTournament').disabled = gameState.paddleTokens < 50;
+        }
+
+        // Update game UI during play
+        function updateGameUI() {
+            const minutes = Math.floor(gameTime / 60);
+            const seconds = Math.floor(gameTime % 60);
+            document.getElementById('gameTimer').textContent = `Time: ${minutes}:${seconds.toString().padStart(2, '0')}`;
+            document.getElementById('gameScore').innerHTML = `Score: You ${score.player} - ${score.ai} AI | <span id="gameTimer">Time: ${minutes}:${seconds.toString().padStart(2, '0')}</span>`;
+        }
+
+        // Update wallet UI
+        function updateWalletUI() {
+            const status = document.getElementById('walletStatus');
+            const address = document.getElementById('walletAddress');
+            const balance = document.getElementById('paddleBalance');
+            
+            if (gameState.wallet.connected) {
+                status.textContent = 'Connected';
+                status.className = 'connected';
+                address.textContent = gameState.wallet.address.substring(0, 6) + '...' + 
+                                    gameState.wallet.address.substring(38);
+                balance.textContent = gameState.wallet.balance;
+                
+                document.getElementById('connectWallet').textContent = 'Connected';
+                document.getElementById('connectWallet').disabled = true;
+                document.getElementById('claimRewards').disabled = false;
+            }
+        }
+
+        // Show notification
+        function showNotification(message) {
+            const notification = document.createElement('div');
+            notification.style.cssText = `
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                background: #4CAF50;
+                color: white;
+                padding: 15px 20px;
+                border-radius: 5px;
+                z-index: 1000;
+                animation: slideIn 0.3s ease-out;
+                max-width: 300px;
+            `;
+            notification.textContent = message;
+            
+            document.body.appendChild(notification);
+            
+            setTimeout(() => {
+                notification.remove();
+            }, 3000);
+        }
+
+        // Save game state to localStorage
+        function saveGameState() {
+            localStorage.setItem('pingPongChampions', JSON.stringify(gameState));
+        }
+
+        // Load game state from localStorage
+        function loadGameState() {
+            const saved = localStorage.getItem('pingPongChampions');
+            if (saved) {
+                gameState = { ...gameState, ...JSON.parse(saved) };
+            }
+        }
+
+        // Add CSS animation
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes slideIn {
+                from { transform: translateX(100%); opacity: 0; }
+                to { transform: translateX(0); opacity: 1; }
+            }
+        `;
+        document.head.appendChild(style);
+
+        // Initialize game when page loads
+        window.addEventListener('load', initGame);
+    </script>
+</body>
+</html>
